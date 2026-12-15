@@ -84,8 +84,8 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 #define MBEDTLS_SSL_SRV_C
 #define MBEDTLS_SSL_TLS_C
 
-/* TLS 1.3 uses TLS_AES_128_GCM_SHA256 by default; MBEDTLS_SSL_CIPHERSUITES is
- * a TLS 1.2-only macro and has no effect here. */
+/* TLS 1.3 supports TLS_AES_128_GCM_SHA256 and TLS_AES_256_GCM_SHA384;
+ * MBEDTLS_SSL_CIPHERSUITES is a TLS 1.2-only macro and has no effect here */
 
 /* SSL features */
 #define MBEDTLS_SSL_SERVER_NAME_INDICATION
@@ -121,8 +121,13 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
  * PUKCC hardware accelerates P-256 ECDHE to ~80ms.
  * X25519 would fall back to software (~350ms), so we disable it.
  * Browsers that send X25519 key_share get an HRR to P-256 (~3ms extra on LAN).
+ *
+ * P-384 is enabled only so that certificates issued by a P-384 CA can be
+ * parsed. It runs in software, so the application must keep it out of the
+ * TLS group list (mbedtls_ssl_conf_groups) and the server key must be P-256.
  * ============================================================ */
 #define MBEDTLS_ECP_DP_SECP256R1_ENABLED
+#define MBEDTLS_ECP_DP_SECP384R1_ENABLED
 
 /* ============================================================
  * Crypto modules - only what TLS 1.3 ECDHE-ECDSA + AES-GCM needs
@@ -143,7 +148,7 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 #define MBEDTLS_PK_C
 #define MBEDTLS_PK_PARSE_C
 #define MBEDTLS_SHA256_C
-// SHA-384/512 not needed - only AES-128-GCM-SHA256 cipher suite enabled
+#define MBEDTLS_SHA384_C                        /* ecdsa-with-SHA384 signatures of P-384 CAs, also enables TLS_AES_256_GCM_SHA384 */
 
 /* X.509 certificate support */
 #define MBEDTLS_X509_CRT_PARSE_C
@@ -167,8 +172,8 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 /* Use ROM tables for AES to save ~8KB RAM at cost of ~8KB flash */
 #define MBEDTLS_AES_ROM_TABLES
 
-/* Limit MPI size to 256-bit curves (32 bytes) */
-#define MBEDTLS_MPI_MAX_SIZE    32
+/* Limit MPI size to 384-bit curves (48 bytes) */
+#define MBEDTLS_MPI_MAX_SIZE    48
 
 /* ECP window size: the static comb table in ecp_curves.c for P-256 was
    generated for w=5. Setting this to 6 ensures the code can use the full

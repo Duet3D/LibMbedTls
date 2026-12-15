@@ -20,9 +20,11 @@ TLS 1.3 server configs (ECC only, no RSA) with:
 - Session tickets for TLS 1.3 PSK-ephemeral resumption
 
 SAME5x differences (256 KB RAM):
-- P-256 only; PUKCC hardware accelerator for ECDHE/ECDSA
+- P-256 with the PUKCC hardware accelerator for ECDHE/ECDSA
+- P-384 and SHA-384 in software, only for parsing certificates issued by a
+  P-384 CA; the application restricts the TLS group list to P-256
 - `SSL_IN_CONTENT_LEN` = 2048, `SSL_OUT_CONTENT_LEN` = 1024
-- `MPI_MAX_SIZE` = 32
+- `MPI_MAX_SIZE` = 48
 
 SAME70 differences (512 KB RAM):
 - P-256, P-384, X25519 (avoids HRR for browsers)
