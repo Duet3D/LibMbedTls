@@ -64,11 +64,8 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 }
 #endif
 
-/* We provide hardware entropy via mbedtls_hardware_poll() using TRNG */
-#define MBEDTLS_ENTROPY_HARDWARE_ALT
-
-/* Disable platform entropy poll (no /dev/urandom on bare-metal) */
-#define MBEDTLS_NO_PLATFORM_ENTROPY
+/* PSA takes its random numbers straight from the TRNG via mbedtls_psa_external_get_random() */
+#define MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG
 
 /* ============================================================
  * TLS protocol configuration
@@ -88,11 +85,9 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
  * MBEDTLS_SSL_CIPHERSUITES is a TLS 1.2-only macro and has no effect here */
 
 /* SSL features */
-#define MBEDTLS_SSL_SERVER_NAME_INDICATION
 #define MBEDTLS_SSL_MAX_FRAGMENT_LENGTH          /* RFC 6066: max fragment length */
 #define MBEDTLS_SSL_RECORD_SIZE_LIMIT           /* RFC 8449: record size limit */
 //#define MBEDTLS_SSL_REJECT_MISSING_RECORD_SIZE_EXT  /* reject clients without record_size_limit or max_fragment_length */
-#define MBEDTLS_SSL_CACHE_C
 #define MBEDTLS_SSL_SESSION_TICKETS
 #define MBEDTLS_SSL_TICKET_C
 #define MBEDTLS_SSL_ALL_ALERT_MESSAGES
@@ -137,11 +132,9 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 #define MBEDTLS_ASN1_WRITE_C
 #define MBEDTLS_BIGNUM_C
 #define MBEDTLS_CIPHER_C
-#define MBEDTLS_CTR_DRBG_C
 #define MBEDTLS_ECDH_C
 #define MBEDTLS_ECDSA_C
 #define MBEDTLS_ECP_C
-#define MBEDTLS_ENTROPY_C
 #define MBEDTLS_GCM_C
 #define MBEDTLS_MD_C
 #define MBEDTLS_OID_C
@@ -153,6 +146,7 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 /* X.509 certificate support */
 #define MBEDTLS_X509_CRT_PARSE_C
 #define MBEDTLS_X509_USE_C
+#define MBEDTLS_X509_REMOVE_INFO                /* no mbedtls_x509_*_info() text output */
 
 /* PEM parsing for certificates */
 #define MBEDTLS_BASE64_C
@@ -195,11 +189,6 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
  * ============================================================ */
 #define MBEDTLS_SSL_IN_CONTENT_LEN     2048   /* Must hold a Chromium ClientHello (~1800 bytes) */
 #define MBEDTLS_SSL_OUT_CONTENT_LEN    1024   /* Server records are small (EC cert ~400 bytes) */
-#define MBEDTLS_SSL_CACHE_DEFAULT_MAX_ENTRIES  0      /* Session tickets replace server-side cache */
-#define MBEDTLS_SSL_CACHE_DEFAULT_TIMEOUT      3600
-
-/* Single entropy source (hardware TRNG) */
-#define MBEDTLS_ENTROPY_MAX_SOURCES    1
 
 /* ============================================================
  * Disable features not needed
@@ -207,6 +196,8 @@ int mbedtls_platform_vsnprintf(char *s, size_t n, const char *format, va_list ar
 //#define MBEDTLS_NET_C                          // requires POSIX sockets
 //#define MBEDTLS_TIMING_C                       // requires POSIX time
 //#define MBEDTLS_SSL_CLI_C                      // no TLS client
+//#define MBEDTLS_SSL_CACHE_C                    // session ID cache, only TLS 1.2 uses it
+//#define MBEDTLS_SSL_SERVER_NAME_INDICATION     // no SNI callback is set, so the extension is ignored anyway
 //#define MBEDTLS_DEBUG_C                        // enable for debugging only
 //#define MBEDTLS_ERROR_C                        // enable for debugging only
 

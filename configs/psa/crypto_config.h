@@ -36,8 +36,6 @@
 #define PSA_WANT_ALG_GCM                        1
 #define PSA_WANT_KEY_TYPE_AES                   1
 
-/* Random generation for ephemeral secrets and nonces */
-#define PSA_WANT_ALG_CTR_DRBG                   1
 #define PSA_WANT_ALG_HMAC                       1
 
 #endif /* PSA_CRYPTO_CONFIG_H */
